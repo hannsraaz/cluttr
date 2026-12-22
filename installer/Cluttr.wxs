@@ -39,7 +39,7 @@
       <ComponentRef Id="Program" />
       <ComponentRef Id="DesktopLink" />
     </Feature>
-    <CustomAction Id="SetupDownloads" FileRef="CluttrExe" ExeCommand="--setup-downloads" Execute="immediate" Return="asyncNoWait" Impersonate="yes" />
+    <CustomAction Id="SetupDownloads" Directory="INSTALLFOLDER" ExeCommand="&quot;[INSTALLFOLDER]Cluttr.exe&quot; --setup-downloads" Execute="immediate" Return="asyncNoWait" Impersonate="yes" />
     <UI>
       <TextStyle Id="Normal" FaceName="Segoe UI" Size="9" />
       <TextStyle Id="Headline" FaceName="Segoe UI" Size="16" Bold="yes" Red="0" Green="116" Blue="101" />

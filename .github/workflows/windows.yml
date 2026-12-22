@@ -24,7 +24,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: python -m pip install pywinauto==0.6.9 psutil
+      - run: python -m pip install pywinauto==0.6.9
+      - name: Repackage previously compiled executable
+        shell: pwsh
+        run: |
+          $url='https://api.nuget.org/v3-flatcontainer/wix/4.0.6/wix.4.0.6.nupkg'
+          Invoke-WebRequest $url -OutFile wix.zip
+          if ((Get-FileHash wix.zip).Hash -ne 'A94DD42AE1FB56B32DA180E2173CEDA4F0D10B4C8871C5EE59ECB502131A1EB6') {throw 'Bad hash'}
+          Expand-Archive wix.zip wix
+          $env:DOTNET_ROLL_FORWARD='Major'
+          $wix=(Resolve-Path wix/tools/net6.0/any/wix.dll).Path
+          $msi=(Resolve-Path dist/*.msi).Path
+          dotnet $wix msi decompile $msi -x target/image -o target/decompiled.wxs
+          Copy-Item target/image/File/CluttrExe target/Cluttr.exe
+          $app=(Resolve-Path target/Cluttr.exe).Path
+          Set-Location installer
+          dotnet $wix build Cluttr.wxs -arch x64 -d "App=$app" -d Version=0.2.0 -pdbtype none -o $msi
       - name: Exercise both installer dialogs and verify first-run behavior
         shell: pwsh
         env:
