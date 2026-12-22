@@ -14,6 +14,12 @@ msi, = (Path(__file__).resolve().parents[1] / "dist").glob("*.msi")
 if (Path(os.environ["LOCALAPPDATA"]) / "Cluttr").exists():
     raise SystemExit("Expected a new profile")
 log = Path(os.environ["RUNNER_TEMP"]) / "cluttr-ui.log"
+def read_log():
+    data = log.read_bytes()
+    encoding = "utf-16" if data.startswith(b"\xff\xfe") else "utf-16le" if b"\x00" in data[:60] else "mbcs"
+    return data.decode(encoding, errors="replace").splitlines()
+
+
 client = subprocess.Popen(["msiexec.exe", "/i", str(msi), "/qf", "/norestart", "/L*v", str(log)])
 try:
     app = Application(backend="win32").connect(process=client.pid, timeout=15)
@@ -26,14 +32,15 @@ try:
         time.sleep(0.5)
     if client.wait(timeout=60) != 0:
         raise RuntimeError(f"Installer exited with {client.returncode}")
-    lines = log.read_text(encoding="utf-8", errors="replace").splitlines()
+    lines = read_log()
     for action in ("Welcome", "SetupDownloads", "Complete"):
-        if not any(action in line and "Return value 1" in line for line in lines):
+        if not any(f": {action}. Return value 1" in line for line in lines):
             raise AssertionError(f"Missing successful MSI action: {action}")
         print(f"MSI action passed: {action}")
 except Exception:
     if log.exists():
-        for line in log.read_text(errors="replace").splitlines():
+        print(read_log()[-3:])
+        for line in read_log():
             if line.startswith(("Action start", "Action ended")) or "Error " in line:
                 print(line[:250])
     if client.poll() is None and 'app' in locals():
