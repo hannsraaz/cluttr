@@ -1,5 +1,9 @@
 # Cluttr
 
+[![Download Cluttr for Windows x64 (MSI)](installer/download.svg)](https://github.com/hannsraaz/cluttr/releases/download/v0.2.0/Cluttr-0.2.0-x64.msi)
+
+[v0.2.0 release notes and SHA-256 checksum](https://github.com/hannsraaz/cluttr/releases/tag/v0.2.0) · This installer is unsigned, so Windows may show an unknown publisher warning.
+
 Cluttr is a Windows desktop app that sorts files locally by extension. It can organize an existing Downloads folder, watch for new files, and undo moves from History.
 
 ## Getting started
