@@ -21,6 +21,19 @@ msiexec.exe /x "dist\Cluttr-0.2.0-x64.msi" /quiet /norestart
 
 Use PowerShell 7 on Windows, the workspace Rust toolchain and the .NET 6 runtime. Run `./installer/Build.ps1` from the repository root. The script builds the locked release, verifies the WiX 4.0.6 NuGet package, generates the multi-resolution icon and embeds it into a staged copy of Cluttr. It writes an unsigned MSI to dist. Keep the UpgradeCode stable and increase the workspace version before publishing an upgrade.
 
+## Publish a stable release
+
+Update the workspace version in Cargo.toml, run `cargo check --workspace` to refresh Cargo.lock, and commit both files on main. Push main, then tag that commit. For example, for version 0.3.0, use these commands.
+
+```powershell
+git tag -a v0.3.0 -m "Cluttr v0.3.0"
+git push origin v0.3.0
+```
+
+Only pushes of stable `vMAJOR.MINOR.PATCH` tags matching Cargo.toml can publish. Main pushes and manual workflow runs only build and test. The tag must be newer than the latest release. The workflow uses GitHub's built-in token. Only the publishing job gets write access.
+
+After Windows tests pass, the workflow uploads the same unsigned MSI under a versioned name and as `Cluttr-x64.msi` for the permanent README link. It verifies both SHA-256 digests before publishing the draft as latest. If an upload fails, inspect and discard the incomplete draft before rerunning the failed job. Never move a published tag.
+
 ## Authenticode signing
 
 Use PowerShell 7.2 or later on x64 Windows. Run from the workspace root.

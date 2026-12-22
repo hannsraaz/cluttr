@@ -1,5 +1,6 @@
 /target
 /dist/
+__pycache__/
 *.pfx
 *.p12
 *.key
