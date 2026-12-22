@@ -14,7 +14,9 @@ try {
         $view.Close()
     }
     Assert-InstallerRow "SELECT * FROM ControlEvent WHERE Dialog_='Complete' AND Control_='Setup' AND Event='DoAction' AND Argument='SetupDownloads'"
-    Assert-InstallerRow "SELECT * FROM CustomAction WHERE Action='SetupDownloads' AND Source='CluttrExe' AND Target='--setup-downloads'"
+    Assert-InstallerRow "SELECT * FROM CustomAction WHERE Action='SetupDownloads' AND Target='WixShellExec'"
+    Assert-InstallerRow "SELECT * FROM Shortcut WHERE Shortcut='SetupLink' AND Target='[#CluttrExe]' AND Arguments='--setup-downloads'"
+    Assert-InstallerRow "SELECT * FROM ControlEvent WHERE Dialog_='Complete' AND Control_='Setup' AND Argument='[INSTALLFOLDER]Set up Downloads.lnk'"
     Assert-InstallerRow "SELECT * FROM ControlEvent WHERE Dialog_='Complete' AND Control_='Finish' AND Event='EndDialog'"
     $process = Start-Process msiexec.exe -WindowStyle Hidden -Wait -PassThru -ArgumentList "/a `"$msi`" /qn /norestart TARGETDIR=`"$scratch`" /L*v `"$scratch/admin.log`""
     if ($process.ExitCode) {throw "Administrative extraction failed. See $scratch/admin.log"}

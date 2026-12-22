@@ -40,12 +40,18 @@ try {
     }
     if ((Get-FileHash $zip).Hash -ne 'A94DD42AE1FB56B32DA180E2173CEDA4F0D10B4C8871C5EE59ECB502131A1EB6') {throw 'Unexpected WiX archive hash.'}
     Expand-Archive $zip "$tools/wix" -Force
+    $util = "$tools/util.zip"
+    if (!(Test-Path $util)) {
+        Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/wixtoolset.util.wixext/4.0.6/wixtoolset.util.wixext.4.0.6.nupkg' -OutFile $util
+    }
+    if ((Get-FileHash $util).Hash -ne '541168D58C299DD8D62E92EA1877489756CFA73A27FD6EC855CD6341C8447562') {throw 'Unexpected WiX Util archive hash.'}
+    Expand-Archive $util "$tools/util" -Force
     $app = "$tools/Cluttr.exe"
     Copy-Item ../target/release/cluttr.exe $app -Force
     . "$PSScriptRoot/Icon.ps1"
     if ($signing) { Invoke-CluttrSigning $app }
     $msi = "$tools/Cluttr-$version-x64.msi"
-    dotnet "$tools/wix/tools/net6.0/any/wix.dll" build Cluttr.wxs -arch x64 -d "App=$app" -d "Version=$version" -pdbtype none -intermediateFolder "$tools/obj" -o "$msi"
+    dotnet "$tools/wix/tools/net6.0/any/wix.dll" build Cluttr.wxs -ext "$tools/util/wixext4/WixToolset.Util.wixext.dll" -arch x64 -d "App=$app" -d "Version=$version" -pdbtype none -intermediateFolder "$tools/obj" -o "$msi"
     if ($LASTEXITCODE) {throw 'MSI build failed.'}
     if ($signing) {
         Invoke-CluttrSigning $msi

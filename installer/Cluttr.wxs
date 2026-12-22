@@ -21,6 +21,7 @@
         <Directory Id="INSTALLFOLDER" Name="Cluttr">
           <Component Id="Program" Guid="7B59D324-9FC8-4489-BAB0-7A8721B72CB1">
             <File Id="CluttrExe" Source="$(var.App)" Name="Cluttr.exe" />
+            <Shortcut Id="SetupLink" Directory="INSTALLFOLDER" Name="Set up Downloads" Target="[#CluttrExe]" Arguments="--setup-downloads" WorkingDirectory="INSTALLFOLDER" Icon="CluttrIcon" />
             <RegistryValue Root="HKCU" Key="Software\Cluttr\Installer" Name="Version" Type="string" Value="$(var.Version)" KeyPath="yes" />
             <Shortcut Id="StartLink" Directory="ProgramMenuFolder" Name="Cluttr" Target="[#CluttrExe]" WorkingDirectory="INSTALLFOLDER" Icon="CluttrIcon" />
             <RemoveFolder Id="RemoveInstall" Directory="INSTALLFOLDER" On="uninstall" />
@@ -39,7 +40,8 @@
       <ComponentRef Id="Program" />
       <ComponentRef Id="DesktopLink" />
     </Feature>
-    <CustomAction Id="SetupDownloads" FileRef="CluttrExe" ExeCommand="--setup-downloads" Execute="immediate" Return="asyncNoWait" Impersonate="yes" />
+
+    <CustomAction Id="SetupDownloads" BinaryRef="Wix4UtilCA_X64" DllEntry="WixShellExec" Execute="immediate" Return="check" Impersonate="yes" />
     <UI>
       <TextStyle Id="Normal" FaceName="Segoe UI" Size="9" />
       <TextStyle Id="Headline" FaceName="Segoe UI" Size="16" Bold="yes" Red="0" Green="116" Blue="101" />
@@ -58,8 +60,9 @@
         <Control Id="Scope" Type="Text" X="18" Y="104" Width="310" Height="39" Text="Only top-level files are sorted. Existing rules and watched folders are preserved. You can also set this up later from the Start menu." />
         <Control Id="Line" Type="Line" X="0" Y="148" Width="345" Height="0" />
         <Control Id="Setup" Type="PushButton" X="108" Y="160" Width="122" Height="23" Text="Set up Downloads">
-          <Publish Event="DoAction" Value="SetupDownloads" Order="1" />
-          <Publish Event="EndDialog" Value="Return" Order="2" />
+          <Publish Property="WixShellExecTarget" Value="[INSTALLFOLDER]Set up Downloads.lnk" Order="1" />
+          <Publish Event="DoAction" Value="SetupDownloads" Order="2" />
+          <Publish Event="EndDialog" Value="Return" Order="3" />
         </Control>
         <Control Id="Finish" Type="PushButton" X="238" Y="160" Width="89" Height="23" Default="yes" Cancel="yes" Text="Finish only"><Publish Event="EndDialog" Value="Return" /></Control>
       </Dialog>
