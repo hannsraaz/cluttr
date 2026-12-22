@@ -38,8 +38,11 @@ jobs:
           dotnet $wix msi decompile $msi -x target/image -o target/decompiled.wxs
           Copy-Item target/image/File/CluttrExe target/Cluttr.exe
           $app=(Resolve-Path target/Cluttr.exe).Path
+          Invoke-WebRequest 'https://api.nuget.org/v3-flatcontainer/wixtoolset.util.wixext/4.0.6/wixtoolset.util.wixext.4.0.6.nupkg' -OutFile util.zip
+          if ((Get-FileHash util.zip).Hash -ne '541168D58C299DD8D62E92EA1877489756CFA73A27FD6EC855CD6341C8447562') {throw 'Bad hash'}
+          Expand-Archive util.zip util
           Set-Location installer
-          dotnet $wix build Cluttr.wxs -arch x64 -d "App=$app" -d Version=0.2.0 -pdbtype none -o $msi
+          dotnet $wix build Cluttr.wxs -ext ../util/wixext4/WixToolset.Util.wixext.dll -arch x64 -d "App=$app" -d Version=0.2.0 -pdbtype none -o $msi
       - name: Exercise both installer dialogs and verify first-run behavior
         shell: pwsh
         env:
