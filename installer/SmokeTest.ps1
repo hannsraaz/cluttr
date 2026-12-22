@@ -30,6 +30,18 @@ function Assert-CluttrMove($name,$group) {
     throw "Move failed for $name"
 }
 [IO.File]::WriteAllText("$inbox\existing.txt",'existing.txt')
+# Hosted servers lack a desktop OpenGL driver. Supply software rendering
+# beside the app on this disposable runner only, before MSI launches it.
+$archive = Join-Path $env:RUNNER_TEMP 'mesa.7z'
+Invoke-WebRequest 'https://github.com/pal1000/mesa-dist-win/releases/download/26.3.2/mesa3d-26.3.2-release-msvc.7z' -OutFile $archive
+if ((Get-FileHash $archive).Hash -ne 'c84f03ab5732298821e9d72c9d459f5301a1f1a98ce9a195f0e5fabfc8056d08') {throw 'Unexpected Mesa archive'}
+$driverDir = Join-Path $env:RUNNER_TEMP 'mesa'
+7z x $archive "-o$driverDir" -y | Out-Null
+if ($LASTEXITCODE) {throw 'Could not unpack Mesa'}
+$driver = Get-ChildItem $driverDir -Recurse -Filter opengl32.dll | Where-Object DirectoryName -Match 'x64' | Select-Object -First 1
+if (!$driver) {throw 'No x64 software renderer found'}
+$appDir = New-Item -ItemType Directory -Force (Split-Path $exe)
+Copy-Item "$($driver.DirectoryName)\*.dll" $appDir.FullName
 python "$PSScriptRoot/interactive_test.py"
 if ($LASTEXITCODE) { throw 'Full UI installer test failed.' }
 if (!(Test-Path $shortcut) -or !(Test-Path $exe)) {throw 'Missing installed files.'}
