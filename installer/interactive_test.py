@@ -35,6 +35,15 @@ try:
     if client.wait(timeout=20) != 0:
         raise RuntimeError(f"Installer exited with {client.returncode}")
     lines = read_log()
+    for line in lines:
+        if "SetupDownloads" in line or "Cluttr.exe" in line or "CustomAction" in line:
+            print(line[:300])
+    import psutil
+    for proc in psutil.process_iter(["name", "cmdline"]):
+        if proc.info["name"].lower() == "cluttr.exe":
+            print(proc.info)
+            for window in Application(backend="win32").connect(process=proc.pid).windows():
+                print(window.window_text())
     for action in ("Welcome", "SetupDownloads", "Complete"):
         if not any(f": {action}. Return value 1" in line for line in lines):
             raise AssertionError(f"Missing successful MSI action: {action}")

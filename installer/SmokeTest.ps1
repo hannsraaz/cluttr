@@ -25,8 +25,14 @@ function Assert-CluttrMove($name,$group) {
         if ((Test-Path $dest) -and !(Test-Path "$inbox\$name") -and [IO.File]::ReadAllText($dest) -eq $name) {return}
         Start-Sleep -Seconds 1
     }
-    Get-Process Cluttr -ErrorAction SilentlyContinue | Format-List Path,MainWindowTitle
-    Get-ChildItem $homeDir -ErrorAction SilentlyContinue | Select-Object Name
+    Get-Process Cluttr -ErrorAction SilentlyContinue | Format-List Path,MainWindowTitle | Out-Host
+    Get-ChildItem $homeDir -ErrorAction SilentlyContinue | Select-Object Name | Out-Host
+    if (!(Get-TestApp)) {
+        Write-Host 'Installer-launched process missing. Checking whether standalone startup works.'
+        $probe = Start-Process $exe -PassThru -WindowStyle Hidden -RedirectStandardError "$env:RUNNER_TEMP/diagnostic.log"
+        if ($probe.WaitForExit(7000)) {Write-Host "Standalone exit: $($probe.ExitCode)"}
+        Get-Content "$env:RUNNER_TEMP/diagnostic.log" -Tail 10
+    }
     throw "Move failed for $name"
 }
 [IO.File]::WriteAllText("$inbox\existing.txt",'existing.txt')
