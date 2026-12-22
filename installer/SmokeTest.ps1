@@ -28,9 +28,12 @@ function Assert-CluttrMove($name,$group) {
     throw "Move failed for $name"
 }
 [IO.File]::WriteAllText("$inbox\existing.txt",'existing.txt')
-Invoke-CluttrMsi /i
+python "$PSScriptRoot/interactive_test.py"
+if ($LASTEXITCODE) { throw 'Full UI installer test failed.' }
 if (!(Test-Path $shortcut) -or !(Test-Path $exe)) {throw 'Missing installed files.'}
-$app = Start-Process $exe -ArgumentList '--setup-downloads' -PassThru -WindowStyle Hidden
+function Get-TestApp {
+    Get-Process Cluttr -ErrorAction SilentlyContinue | Where-Object Path -eq $exe
+}
 try {
     Assert-CluttrMove existing.txt Documents
     [IO.File]::WriteAllText("$inbox\new.jpg",'new.jpg')
@@ -38,9 +41,11 @@ try {
     $config = Get-Content "$homeDir\config.json" -Raw | ConvertFrom-Json
     if ($config.rules.Count -ne 7 -or !$config.general.close_to_tray -or !$config.general.resume_monitoring -or !$config.general.start_with_windows) {throw 'Unexpected settings.'}
     if ((Get-ItemPropertyValue $run Cluttr) -ne """$exe"" --startup") {throw 'Incorrect startup command.'}
+    $app = Get-TestApp
+    if (!$app) {throw 'The installer did not launch the installed executable.'}
     Write-Host 'Installed app sorted existing and new files and registered sign-in startup.'
 } finally {
-    if (!$app.HasExited) {Stop-Process -InputObject $app -Force; $app.WaitForExit()}
+    foreach ($app in Get-TestApp) { Stop-Process -InputObject $app -Force; $app.WaitForExit() }
     Invoke-CluttrMsi /x
 }
 if ((Test-Path $exe) -or (Test-Path $shortcut) -or (Get-ItemPropertyValue $run Cluttr -ErrorAction SilentlyContinue)) {throw 'Uninstall left app files or startup entry.'}
