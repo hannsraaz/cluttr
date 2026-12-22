@@ -21,10 +21,12 @@ function Invoke-CluttrMsi($mode) {
 }
 function Assert-CluttrMove($name,$group) {
     $dest = Join-Path $inbox "$group\$name"
-    for ($n=0; $n -lt 60; $n++) {
+    for ($n=0; $n -lt 25; $n++) {
         if ((Test-Path $dest) -and !(Test-Path "$inbox\$name") -and [IO.File]::ReadAllText($dest) -eq $name) {return}
         Start-Sleep -Seconds 1
     }
+    Get-Process Cluttr -ErrorAction SilentlyContinue | Format-List Path,MainWindowTitle
+    Get-ChildItem $homeDir -ErrorAction SilentlyContinue | Select-Object Name
     throw "Move failed for $name"
 }
 [IO.File]::WriteAllText("$inbox\existing.txt",'existing.txt')

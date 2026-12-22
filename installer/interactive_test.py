@@ -27,10 +27,12 @@ try:
         dialog = app.window(title="Cluttr Setup")
         control = dialog.child_window(title=label, class_name="Button")
         control.wait("visible enabled", timeout=30)
+        # MSI briefly shows its controls before the dialog can process clicks.
+        time.sleep(1.5)
         print(f"Cluttr Setup: clicking {label}", flush=True)
         control.wrapper_object().click()
         time.sleep(0.5)
-    if client.wait(timeout=60) != 0:
+    if client.wait(timeout=20) != 0:
         raise RuntimeError(f"Installer exited with {client.returncode}")
     lines = read_log()
     for action in ("Welcome", "SetupDownloads", "Complete"):
@@ -41,7 +43,7 @@ except Exception:
     if log.exists():
         print(read_log()[-3:])
         for line in read_log():
-            if line.startswith(("Action start", "Action ended")) or "Error " in line:
+            if line.startswith(("Action start", "Action ended")) or "SetupDownloads" in line:
                 print(line[:250])
     if client.poll() is None and 'app' in locals():
         for window in app.windows():
