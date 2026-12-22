@@ -8,7 +8,7 @@ $exe = Join-Path $env:LOCALAPPDATA 'Programs\Cluttr\Cluttr.exe'
 $inbox = Join-Path $env:USERPROFILE 'Downloads'
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cluttr.lnk'
-if ((Test-Path $homeDir) -or (Test-Path $exe) -or (Test-Path $shortcut) -or (Get-ItemPropertyValue $run Cluttr -ErrorAction SilentlyContinue)) {
+if ((Test-Path $homeDir) -or (Test-Path $exe) -or (Test-Path $shortcut) -or (Get-Item -LiteralPath $run -ErrorAction SilentlyContinue)?.GetValue("Cluttr")) {
     throw 'Cluttr already configured on this runner.'
 }
 New-Item -Type Directory -Force $inbox | Out-Null
@@ -48,4 +48,4 @@ try {
     foreach ($app in Get-TestApp) { Stop-Process -InputObject $app -Force; $app.WaitForExit() }
     Invoke-CluttrMsi /x
 }
-if ((Test-Path $exe) -or (Test-Path $shortcut) -or (Get-ItemPropertyValue $run Cluttr -ErrorAction SilentlyContinue)) {throw 'Uninstall left app files or startup entry.'}
+if ((Test-Path $exe) -or (Test-Path $shortcut) -or (Get-Item -LiteralPath $run -ErrorAction SilentlyContinue)?.GetValue("Cluttr")) {throw 'Uninstall left app files or startup entry.'}

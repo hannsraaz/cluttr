@@ -20,7 +20,7 @@ try:
     for label in ("Install", "Set up Downloads"):
         dialog = app.window(title="Cluttr Setup")
         control = dialog.child_window(title=label, class_name="Button")
-        control.wait("visible enabled", timeout=90)
+        control.wait("visible enabled", timeout=30)
         print(f"Cluttr Setup: clicking {label}", flush=True)
         control.wrapper_object().click()
         time.sleep(0.5)
@@ -36,7 +36,7 @@ except Exception:
         for line in log.read_text(errors="replace").splitlines():
             if line.startswith(("Action start", "Action ended")) or "Error " in line:
                 print(line[:250])
-    if client.poll() is None:
+    if client.poll() is None and 'app' in locals():
         for window in app.windows():
             print(window.window_text(), [c.window_text() for c in window.children()])
     raise
