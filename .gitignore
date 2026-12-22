@@ -1,0 +1,14 @@
+/target
+/dist/
+*.pfx
+*.p12
+*.key
+*.pem
+*.msi
+**/*.rs.bak
+*.pdb
+*.idb
+*.dmp
+.vscode/
+.idea/
+*.exe

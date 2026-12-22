@@ -1,0 +1,15 @@
+[target.x86_64-pc-windows-msvc]
+# Use Rust's bundled rust-lld as the linker instead of the broken Git link.exe
+# that appears first on PATH. rust-lld provides a working COFF/MSVC-compatible
+# linker without requiring Visual Studio to be installed.
+linker = "rust-lld.exe"
+
+[target.x86_64-pc-windows-gnu]
+# Use the bundled linker and CRT with LLVM import libraries on 64-bit Windows.
+# llvm-dlltool must be on PATH (Rust llvm-tools' llvm-ar also supports this name).
+rustflags = [
+    "-C", "linker=rust-lld",
+    "-C", "linker-flavor=ld.lld",
+    "-C", "link-self-contained=yes",
+    "-C", "dlltool=llvm-dlltool",
+]
