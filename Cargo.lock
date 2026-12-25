@@ -652,7 +652,7 @@ dependencies = [
 
 [[package]]
 name = "cluttr"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "cluttr-core",
  "eframe",
@@ -671,7 +671,7 @@ dependencies = [
 
 [[package]]
 name = "cluttr-core"
-version = "0.2.0"
+version = "0.2.1"
 dependencies = [
  "humantime",
  "regex",

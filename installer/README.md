@@ -13,8 +13,8 @@ The app installs in `%LOCALAPPDATA%\Programs\Cluttr`. To uninstall, quit Cluttr 
 Run these commands from the workspace root. Omit DESKTOPSHORTCUT=1 for the default installation.
 
 ```powershell
-msiexec.exe /i "dist\Cluttr-0.2.0-x64.msi" DESKTOPSHORTCUT=1 /quiet /norestart
-msiexec.exe /x "dist\Cluttr-0.2.0-x64.msi" /quiet /norestart
+msiexec.exe /i "dist\Cluttr-0.2.1-x64.msi" DESKTOPSHORTCUT=1 /quiet /norestart
+msiexec.exe /x "dist\Cluttr-0.2.1-x64.msi" /quiet /norestart
 ```
 
 ## Rebuild
