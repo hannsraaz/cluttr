@@ -8,6 +8,8 @@ import re
 import sys
 import tomllib
 
+GUIDE = Path(__file__).resolve().parent.parent / "Cluttr-User-Guide.pdf"
+
 
 def version_tuple(tag):
     if not re.fullmatch(r"v(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)", tag, re.ASCII):
@@ -29,7 +31,7 @@ def api(method, path, body=None):
     headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"],
                "User-Agent": "Cluttr-release", "Accept": "application/vnd.github+json"}
     if binary:
-        headers["Content-Type"] = "application/octet-stream"
+        headers["Content-Type"] = "application/pdf" if path.endswith(".pdf") else "application/octet-stream"
     elif body is not None:
         headers["Content-Type"] = "application/json"
         body = json.dumps(body).encode()
@@ -56,8 +58,10 @@ def publish(tag, payload, expected, commit):
     if api("GET", f"commits/{tag}")["sha"] != commit:
         raise ValueError("The release tag moved after the build started")
     name = "Cluttr-x64.msi"
+    guide = GUIDE.read_bytes()
     repo = os.environ["GITHUB_REPOSITORY"]
     notes = (f"[Download Cluttr for Windows x64](https://github.com/{repo}/releases/download/{tag}/{name})\n\n"
+             f"[User guide (PDF)](https://github.com/{repo}/releases/download/{tag}/{GUIDE.name})\n\n"
              "Choose **Set up Downloads** to sort existing files and start monitoring. "
              "When upgrading, quit Cluttr from the tray first. This installer is unsigned.\n\n"
              f"SHA-256 for both installer filenames\n\n```text\n{digest}\n```\n")
@@ -67,9 +71,9 @@ def publish(tag, payload, expected, commit):
     })
     path = f"releases/{release['id']}"
     print(f"Created draft {release['id']}. If upload fails, inspect it before retrying.")
-    for filename in (name, f"Cluttr-{tag[1:]}-x64.msi"):
-        asset = api("POST", f"{path}/assets?name={filename}", payload)
-        if (asset["state"], asset["name"], asset["digest"]) != ("uploaded", filename, f"sha256:{digest}"):
+    for filename, data in ((name, payload), (f"Cluttr-{tag[1:]}-x64.msi", payload), (GUIDE.name, guide)):
+        asset = api("POST", f"{path}/assets?name={filename}", data)
+        if (asset["state"], asset["name"], asset["digest"]) != ("uploaded", filename, "sha256:" + hashlib.sha256(data).hexdigest()):
             raise RuntimeError(f"GitHub did not verify {filename}. Release left as a draft.")
     published = api("PATCH", path, {"draft": False, "make_latest": "true"})
     print(published["html_url"])

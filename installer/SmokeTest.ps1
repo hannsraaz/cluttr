@@ -8,6 +8,8 @@ $exe = Join-Path $env:LOCALAPPDATA 'Programs\Cluttr\Cluttr.exe'
 $inbox = Join-Path $env:USERPROFILE 'Downloads'
 $run = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
 $shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cluttr.lnk'
+$guideLink = Join-Path ([Environment]::GetFolderPath('Programs')) 'Cluttr User Guide.lnk'
+$guide = Join-Path (Split-Path $exe) 'Cluttr-User-Guide.pdf'
 if ((Test-Path $homeDir) -or (Test-Path $exe) -or (Test-Path $shortcut) -or (Get-Item -LiteralPath $run -ErrorAction SilentlyContinue)?.GetValue("Cluttr")) {
     throw 'Cluttr already configured on this runner.'
 }
@@ -45,6 +47,8 @@ Copy-Item "$($driver.DirectoryName)\*.dll" $appDir.FullName
 python "$PSScriptRoot/interactive_test.py"
 if ($LASTEXITCODE) { throw 'Full UI installer test failed.' }
 if (!(Test-Path $shortcut) -or !(Test-Path $exe)) {throw 'Missing installed files.'}
+if (!(Test-Path $guide) -or !(Test-Path $guideLink)) {throw 'Missing guide or shortcut.'}
+if ((New-Object -ComObject WScript.Shell).CreateShortcut($guideLink).TargetPath -ne $guide) {throw 'Incorrect PDF shortcut target.'}
 function Get-TestApp {
     Get-Process Cluttr -ErrorAction SilentlyContinue | Where-Object Path -eq $exe
 }
@@ -62,4 +66,5 @@ try {
     foreach ($app in Get-TestApp) { Stop-Process -InputObject $app -Force; $app.WaitForExit() }
     Invoke-CluttrMsi /x
 }
+if ((Test-Path $guide) -or (Test-Path $guideLink)) {throw 'Uninstall left guide files.'}
 if ((Test-Path $exe) -or (Test-Path $shortcut) -or (Get-Item -LiteralPath $run -ErrorAction SilentlyContinue)?.GetValue("Cluttr")) {throw 'Uninstall left app files or startup entry.'}

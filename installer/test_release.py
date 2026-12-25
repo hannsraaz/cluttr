@@ -31,17 +31,19 @@ class ReleaseTests(unittest.TestCase):
             self.assertTrue(body["draft"])
             return {"id": 42}
         if path.startswith("releases/42/assets?name="):
-            self.assertEqual(body, self.payload)
+            pdf = path.endswith(".pdf")
+            self.assertEqual(body, release.GUIDE.read_bytes() if pdf else self.payload)
             return {"name": path.split("=")[1], "state": "uploaded",
-                    "digest": "bad" if self.bad_upload else "sha256:" + self.digest}
+                    "digest": "bad" if self.bad_upload and pdf else "sha256:" + hashlib.sha256(body).hexdigest()}
         self.assertEqual((method, path), ("PATCH", "releases/42"))
         return {"html_url": "mock release"}
 
-    def test_publish_only_after_both_assets(self):
+    def test_publish_only_after_all_assets(self):
         release.publish("v0.10.0", self.payload, self.digest, "abc")
-        self.assertEqual([c[1] for c in self.calls[-3:]], [
+        self.assertEqual([c[1] for c in self.calls[-4:]], [
             "releases/42/assets?name=Cluttr-x64.msi",
-            "releases/42/assets?name=Cluttr-0.10.0-x64.msi", "releases/42"])
+            "releases/42/assets?name=Cluttr-0.10.0-x64.msi",
+            "releases/42/assets?name=Cluttr-User-Guide.pdf", "releases/42"])
         self.assertEqual(self.calls[-1][2], {"draft": False, "make_latest": "true"})
 
     def test_reject_rollback_moved_tag_and_bad_hash(self):

@@ -26,6 +26,11 @@
             <Shortcut Id="StartLink" Directory="ProgramMenuFolder" Name="Cluttr" Target="[#CluttrExe]" WorkingDirectory="INSTALLFOLDER" Icon="CluttrIcon" />
             <RemoveFolder Id="RemoveInstall" Directory="INSTALLFOLDER" On="uninstall" />
           </Component>
+          <Component Id="UserGuide" Guid="D1CB5D32-28B6-4D9F-85AD-917C70207F71">
+            <File Id="GuidePdf" Source="..\Cluttr-User-Guide.pdf" />
+            <Shortcut Id="GuideLink" Directory="ProgramMenuFolder" Name="Cluttr User Guide" Target="[#GuidePdf]" WorkingDirectory="INSTALLFOLDER" />
+            <RegistryValue Root="HKCU" Key="Software\Cluttr\Installer" Name="Guide" Type="integer" Value="1" KeyPath="yes" />
+          </Component>
         </Directory>
       </Directory>
     </StandardDirectory>
@@ -38,6 +43,7 @@
     </StandardDirectory>
     <Feature Id="Cluttr" Title="Cluttr" Level="1">
       <ComponentRef Id="Program" />
+      <ComponentRef Id="UserGuide" />
       <ComponentRef Id="DesktopLink" />
     </Feature>
 

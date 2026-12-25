@@ -24,5 +24,9 @@ try {
     if ($exe.Count -ne 1 -or (Get-FileHash $exe[0].FullName).Hash -ne (Get-FileHash ../target/wix/Cluttr.exe).Hash) {
         throw 'The MSI payload does not match the staged executable.'
     }
-    Write-Host "Verified setup buttons, setup command and installed payload: $($exe[0].FullName)"
+    $guide = Join-Path $exe[0].DirectoryName 'Cluttr-User-Guide.pdf'
+    if ((Get-FileHash $guide).Hash -ne (Get-FileHash ../Cluttr-User-Guide.pdf).Hash) {
+        throw 'The packaged user guide differs from the source PDF.'
+    }
+    Write-Host "Verified setup buttons, setup command, PDF and installed payload: $($exe[0].FullName)"
 } finally { Pop-Location }
